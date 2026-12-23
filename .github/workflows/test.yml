@@ -5,10 +5,12 @@ permissions:
 jobs:
   macos:
     runs-on: macos-15
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: swift --version
       - run: swift build -j 5
-      - run: sh scripts/test.sh
+      # Vision blocks its thread, so parallel tests can use up the few cores a runner has.
+      - run: sh scripts/test.sh --no-parallel
       - run: sh scripts/build-app.sh
       - run: swift run -c release -j 5 psearch eval Eval .build/eval
