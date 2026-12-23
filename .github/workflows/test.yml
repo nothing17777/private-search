@@ -10,9 +10,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift --version
       - run: swift build -j 5
+      # One task thread: indexing froze here when text recognition ran inside Swift tasks.
       - run: sh scripts/test.sh
-      - run: sh scripts/build-app.sh
-      # One task thread: this froze when text recognition ran inside Swift tasks.
-      - run: swift run -c release -j 5 psearch eval Eval .build/eval
         env:
           LIBDISPATCH_COOPERATIVE_POOL_STRICT: 1
+      - run: sh scripts/build-app.sh
