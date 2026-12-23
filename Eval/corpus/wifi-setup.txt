@@ -1,0 +1,1 @@
+Home router: rename the network, turn on WPA3, disable WPS and update firmware. The guest network is for visitors and smart plugs.

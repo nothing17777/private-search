@@ -1,0 +1,1 @@
+Idea: predict which parking garages fill up first on campus using past occupancy and the class schedule. Start with a simple regression baseline.

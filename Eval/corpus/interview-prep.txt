@@ -1,0 +1,1 @@
+Behavioral stories to rehearse: the time the group project fell apart and I reorganized the tasks; a bug I shipped and how I owned it; learning a new framework in a week.

@@ -1,0 +1,1 @@
+An eigenvector keeps its direction when a matrix is applied to it; the eigenvalue is the stretch factor. A symmetric matrix has orthogonal eigenvectors.

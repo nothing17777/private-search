@@ -1,0 +1,40 @@
+keyword	banana bread baking soda	banana-bread.md
+keyword	Fushimi Inari gates	kyoto-itinerary.md
+keyword	security deposit notice to vacate	lease-summary.txt
+keyword	priority inversion lock	os-lecture.md
+keyword	slow start congestion control	networks-lecture.md
+keyword	eigenvalue symmetric matrix	linear-algebra.txt
+keyword	brake pads tires rotated	car-maintenance.md
+keyword	connection pooling staging database	standup-notes.md
+keyword	epinephrine peanuts	allergy-card.txt
+keyword	token bucket rate limiter	RateLimiter.swift
+keyword	OrderedDict capacity	lru_cache.py
+keyword	booking reference seat	flight-confirmation.txt
+keyword	recommendation letters transcript	scholarship.md
+keyword	PID gains motor drivers	club-minutes.md
+paraphrase	how much do I pay my landlord each month	lease-summary.txt
+paraphrase	looking after my pet while I am away	cat-care.txt
+paraphrase	how to mend a punctured wheel	bike-repair.txt
+paraphrase	the best way to remember things before an exam	psych-notes.md
+paraphrase	why plants make the air we breathe	biology-notes.md
+paraphrase	tips for getting better rest at night	sleep-notes.txt
+paraphrase	finding an element quickly in an ordered array	binary_search.py
+paraphrase	delay running a function until keystrokes pause	debounce.js
+paraphrase	rising cost of living and monetary policy	econ-notes.txt
+paraphrase	learning to play an instrument	guitar-practice.txt
+paraphrase	preparing for a long distance race	running-plan.md
+paraphrase	bread made with natural yeast	sourdough-starter.md
+paraphrase	things to bring on vacation	packing-list.txt
+paraphrase	making a caffeinated drink without heat	cold-brew.txt
+paraphrase	securing the wireless internet in my house	wifi-setup.txt
+paraphrase	saving a copy of my dissertation	backup.sh
+image	cannot find userToken	screenshot-error.png
+image	paint roller sandpaper total	receipt-hardware.jpg
+image	jazz night free admission	poster-concert.png
+image	Redis cache Postgres queue	whiteboard-arch.heic
+image	where can't I leave my car	sign-parking.jpg
+image	plans to go walking in the mountains	screenshot-chat.png
+image	price of an oat latte	menu-cafe.png
+image	monitor warranty spilled liquids	warranty.pdf
+image	what percent is the final exam worth	syllabus.pdf
+image	summer internship hourly pay	job-offer.pdf

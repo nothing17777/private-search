@@ -1,0 +1,14 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: swift build -j 5
+      - run: sh scripts/test.sh
+      - run: sh scripts/build-app.sh
+      - run: swift run -c release -j 5 psearch eval Eval .build/eval

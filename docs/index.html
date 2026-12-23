@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private Search: on-device document search for macOS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Private Search</h1>
+<p>A macOS app that finds your documents, screenshots and photos by the words in them or by what they are about. Everything runs on the Mac: the app contains no networking code.</p>
+
+<figure>
+<img src="images/keyword.png" alt="Search results for security deposit notice, with a lease summary ranked first and the matched words in bold" width="1888" height="1208">
+<figcaption>Each result says why it matched: which words, and how close in meaning.</figcaption>
+</figure>
+
+<h2>How it works</h2>
+<ol>
+<li>You choose folders. Text, code and PDFs are read directly; text in images is recognised with Vision.</li>
+<li>The text is split into overlapping passages. Each goes into a SQLite FTS5 index and is turned into a vector by Apple's on-device sentence embedding model.</li>
+<li>A search ranks files by BM25 and by cosine similarity, then merges the two lists with reciprocal rank fusion.</li>
+</ol>
+
+<figure>
+<img src="images/meaning.png" alt="Meaning-only search in dark mode for why plants make the air we breathe, finding notes on photosynthesis" width="1424" height="1240">
+<figcaption>Meaning-only ranking: the notes on photosynthesis share no meaningful word with the question. With both rankings combined, unrelated files containing “make” come first; see the results below.</figcaption>
+</figure>
+
+<figure>
+<img src="images/image.png" alt="Search for price of an oat latte finding a picture of a cafe menu" width="1888" height="1208">
+<figcaption>A picture of a menu, found through the text inside it.</figcaption>
+</figure>
+
+<h2>Evaluation</h2>
+<p>61 synthetic documents and 40 labelled queries, one right answer each. Recall@5 is the share of queries with the right file in the first five results; MRR (mean reciprocal rank) rewards putting it higher.</p>
+<div class="scroll">
+<table>
+<thead>
+<tr><th rowspan="2">Queries</th><th colspan="2">Words only</th><th colspan="2">Meaning only</th><th colspan="2">Combined</th></tr>
+<tr><th>R@5</th><th>MRR</th><th>R@5</th><th>MRR</th><th>R@5</th><th>MRR</th></tr>
+</thead>
+<tbody>
+<tr><td>All (40)</td><td>0.700</td><td>0.692</td><td>0.550</td><td>0.373</td><td>0.800</td><td>0.727</td></tr>
+<tr><td>Keyword (14)</td><td>1.000</td><td>1.000</td><td>0.571</td><td>0.350</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>Paraphrase (16)</td><td>0.375</td><td>0.354</td><td>0.438</td><td>0.252</td><td>0.562</td><td>0.420</td></tr>
+<tr><td>Paraphrase, no shared word (9)</td><td>0.000</td><td>0.000</td><td>0.444</td><td>0.275</td><td>0.222</td><td>0.135</td></tr>
+<tr><td>Image and PDF (10)</td><td>0.800</td><td>0.800</td><td>0.700</td><td>0.599</td><td>0.900</td><td>0.838</td></tr>
+</tbody>
+</table>
+</div>
+<p>Combining wins overall, but not everywhere. When a query shares no word with its target, meaning alone does better than the combination, because files that match an incidental word get a vote from both lists. The embedding model is also weak on its own: it misses many plain keyword queries.</p>
+<p class="note">This set is small and was written by the project's author, so treat the numbers as a sanity check rather than a benchmark. Each document is a single passage.</p>
+
+<h2>Try it</h2>
+<p>Needs macOS 14 or later and the Swift 6 toolchain. The app is signed ad hoc and not notarized, so build it yourself.</p>
+<pre>sh scripts/build-app.sh
+open "dist/Private Search.app"</pre>
+
+<h2>Check the privacy claim</h2>
+<p>Run the command-line tool with the network switched off by the system:</p>
+<pre>sandbox-exec -p '(version 1)(allow default)(deny network*)' \
+  .build/release/psearch --db /tmp/demo.sqlite search rent</pre>
+<p>While the app is running, <code>lsof -a -i -p $(pgrep -x PrivateSearch)</code> lists its network connections; it should print nothing.</p>
+<p class="note">Screenshots are the app drawing its own window over synthetic sample documents. The translucent sidebar is drawn separately on a flat background, and is left out of the dark one.</p>
+</body>
+</html>
