@@ -83,7 +83,7 @@ sh scripts/test.sh
 
 24 tests (Swift Testing): passage splitting loses no text, rank fusion, query escaping, vector quantisation, reading rendered PNG, JPEG, HEIC, PDF and scanned-PDF files, indexing (add, update, rename, delete, empty, binary, unreadable, too large, hidden and linked files, unavailable folders, cancellation), search, and the privacy scan. They use real Apple models, so they need macOS. The script adds the flags the Command Line Tools need to find Swift Testing.
 
-The GitHub Actions workflow builds, tests, assembles the app and runs the evaluation on macOS. The SwiftUI views have no automated tests.
+The GitHub Actions workflow builds, tests and assembles the app on macOS. The evaluation is run locally, because it hangs on GitHub's virtual Macs. The SwiftUI views have no automated tests.
 
 ## Results
 
