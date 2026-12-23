@@ -95,7 +95,7 @@ import Testing
         defer { box.cleanUp() }
         let path = box.path("sample." + format)
         try SampleMedia.write(lines: ["Quarterly zebra report", "Total 4821"], to: URL(fileURLWithPath: path))
-        let pages = try Extractor.extract(path: path, kind: try #require(FileKind(path: path)))
+        let pages = try await Extractor.extract(path: path, kind: try #require(FileKind(path: path)))
         let text = pages.map(\.text).joined()
         #expect(text.contains("zebra") && text.contains("4821"))
         #expect(pages.first?.page == (format == "pdf" ? 1 : nil))
@@ -107,7 +107,7 @@ import Testing
         defer { box.cleanUp() }
         let path = box.path("short.png")
         try SampleMedia.write(lines: ["PLATE 7XYZ"], to: URL(fileURLWithPath: path))
-        #expect(try Extractor.extract(path: path, kind: .image)[0].text.contains("7XYZ"))
+        #expect(try await Extractor.extract(path: path, kind: .image)[0].text.contains("7XYZ"))
     }
 
     /// A scanned PDF has a picture on the page and no text layer, so it has to go through OCR.
@@ -127,6 +127,6 @@ import Testing
         context.endPDFPage()
         context.closePDF()
 
-        #expect(try Extractor.extract(path: path, kind: .pdf)[0].text.contains("giraffe"))
+        #expect(try await Extractor.extract(path: path, kind: .pdf)[0].text.contains("giraffe"))
     }
 }

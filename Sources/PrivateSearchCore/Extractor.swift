@@ -2,6 +2,7 @@ import Foundation
 import ImageIO
 import PDFKit
 import Vision
+import os
 
 public enum FileKind: Sendable {
     case text, pdf, image
@@ -43,11 +44,31 @@ public struct ExtractionError: Error, CustomStringConvertible {
 }
 
 public enum Extractor {
-    public static func extract(path: String, kind: FileKind) throws -> [PageText] {
+    private static let queue = DispatchQueue(label: "PrivateSearch.extract", attributes: .concurrent)
+
+    /// Vision blocks the thread it is called on until other work finishes. Swift has only one task
+    /// thread per core, so calling it from a task can freeze a Mac with few cores. This uses
+    /// Dispatch's own threads instead.
+    public static func extract(path: String, kind: FileKind) async throws -> [PageText] {
+        let cancelled = OSAllocatedUnfairLock(initialState: false)
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                queue.async {
+                    continuation.resume(with: Result {
+                        try read(path: path, kind: kind) { cancelled.withLock { $0 } }
+                    })
+                }
+            }
+        } onCancel: {
+            cancelled.withLock { $0 = true }
+        }
+    }
+
+    private static func read(path: String, kind: FileKind, isCancelled: () -> Bool) throws -> [PageText] {
         let url = URL(fileURLWithPath: path)
         switch kind {
         case .text: return [PageText(text: try plainText(Data(contentsOf: url)), page: nil)]
-        case .pdf: return try pdfPages(url)
+        case .pdf: return try pdfPages(url, isCancelled: isCancelled)
         case .image: return [PageText(text: try imageText(url), page: nil)]
         }
     }
@@ -62,12 +83,12 @@ public enum Extractor {
         return String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) ?? ""
     }
 
-    private static func pdfPages(_ url: URL) throws -> [PageText] {
+    private static func pdfPages(_ url: URL, isCancelled: () -> Bool) throws -> [PageText] {
         guard let document = PDFDocument(url: url) else { throw ExtractionError(description: "not a readable PDF") }
         if document.isLocked { throw ExtractionError(description: "password protected") }
         var pages: [PageText] = []
         for number in 0..<document.pageCount {
-            try Task.checkCancellation()
+            if isCancelled() { throw CancellationError() }
             guard let page = document.page(at: number) else { continue }
             var text = page.string ?? ""
             if text.allSatisfy(\.isWhitespace) {  // a scanned page: read it like a picture

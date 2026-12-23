@@ -52,7 +52,7 @@ public struct Indexer: Sendable {
         try await withThrowingTaskGroup(of: Extracted.self) { group in
             var waiting = changed.makeIterator()
             for _ in 0..<maxConcurrent {
-                if let file = waiting.next() { group.addTask { try Self.extract(file) } }
+                if let file = waiting.next() { group.addTask { try await Self.extract(file) } }
             }
             var done = 0
             while let item = try await group.next() {
@@ -65,14 +65,14 @@ public struct Indexer: Sendable {
                 }
                 done += 1
                 await progress(IndexProgress(done: done, total: changed.count, current: item.file.path))
-                if let file = waiting.next() { group.addTask { try Self.extract(file) } }
+                if let file = waiting.next() { group.addTask { try await Self.extract(file) } }
             }
         }
         return summary
     }
 
     /// Reading, OCR and splitting. Runs in parallel; only cancellation is allowed to escape.
-    private static func extract(_ file: ScannedFile) throws -> Extracted {
+    private static func extract(_ file: ScannedFile) async throws -> Extracted {
         try Task.checkCancellation()
         var result = Extracted(file: file)
         if file.state.size > file.kind.byteLimit {
@@ -81,7 +81,7 @@ public struct Indexer: Sendable {
             return result
         }
         do {
-            for page in try Extractor.extract(path: file.path, kind: file.kind) {
+            for page in try await Extractor.extract(path: file.path, kind: file.kind) {
                 result.passages += Chunker.split(page.text).map { ($0, page.page) }
             }
             if result.passages.isEmpty {
