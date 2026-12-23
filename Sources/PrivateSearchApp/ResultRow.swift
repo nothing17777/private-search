@@ -1,5 +1,5 @@
 import PrivateSearchCore
-import QuickLookThumbnailing
+@preconcurrency import QuickLookThumbnailing
 import SwiftUI
 
 struct ResultRow: View {
